@@ -1,5 +1,5 @@
-import AuthDemo from "@/components/AuthDemo";
+import PlaceList from "@/components/PlaceList";
 
 export default function Home() {
-  return <AuthDemo />;
+  return <PlaceList />;
 }
