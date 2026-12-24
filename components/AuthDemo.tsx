@@ -1,3 +1,5 @@
+import PlacesDemo from "@/components/PlacesDemo";
+
 "use client";
 
 import { Amplify } from "aws-amplify";
