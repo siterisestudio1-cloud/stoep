@@ -1,10 +1,9 @@
-import PlacesDemo from "@/components/PlacesDemo";
-
 "use client";
 
 import { Amplify } from "aws-amplify";
 import { Authenticator } from "@aws-amplify/ui-react";
 import "@aws-amplify/ui-react/styles.css";
+import PlacesDemo from "@/components/PlacesDemo";
 
 Amplify.configure(
   {
@@ -30,6 +29,7 @@ export default function AuthDemo() {
           <button onClick={signOut} className="mt-4 underline">
             Sign out
           </button>
+          <PlacesDemo />
         </main>
       )}
     </Authenticator>
