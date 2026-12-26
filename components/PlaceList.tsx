@@ -20,6 +20,7 @@ const CATEGORIES = ["All", "Cafe", "Park", "Restaurant", "Market"];
 export default function PlaceList() {
   const [places, setPlaces] = useState<Place[]>([]);
   const [filter, setFilter] = useState("All");
+  const [q, setQ] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -32,15 +33,50 @@ export default function PlaceList() {
       .finally(() => setLoading(false));
   }, []);
 
-  const shown =
-    filter === "All" ? places : places.filter((p) => p.category === filter);
+  const needle = q.trim().toLowerCase();
+  const shown = places.filter(
+    (p) =>
+      (filter === "All" || p.category === filter) &&
+      (!needle ||
+        [p.name, p.area, p.category].some((v) => v?.toLowerCase().includes(needle)))
+  );
 
   return (
     <div>
-      <h1 className="font-serif text-3xl font-bold">Your places</h1>
-      <p className="mt-1 text-sm text-[#5C5043]">{places.length} saved</p>
+      <section className="relative overflow-hidden rounded-3xl bg-[#3A2416] px-6 py-10 sm:px-10 sm:py-14">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 700 240"
+          preserveAspectRatio="xMaxYMid slice"
+          className="absolute right-0 top-0 hidden h-full w-3/5 sm:block"
+        >
+          <circle cx="520" cy="90" r="46" fill="#E3A83A" />
+          <path d="M0 190q150-80 320-20t380-50v120H0z" fill="#6B7F45" />
+          <path d="M0 220q200-50 400-10t300-20v50H0z" fill="#B84A22" />
+        </svg>
+        <div className="relative">
+          <h1 className="font-serif text-3xl font-bold leading-tight text-white sm:text-4xl">
+            Find the best spots
+            <br />
+            in Pretoria.
+          </h1>
+          <p className="mt-2 text-[#F3E1C4]">
+            Save places, add your notes and share your favourites.
+          </p>
+          <label htmlFor="search" className="sr-only">
+            Search places
+          </label>
+          <input
+            id="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search for places..."
+            className="mt-5 w-full max-w-md rounded-full bg-white px-5 py-3 text-[#2A2118] outline-none"
+          />
+        </div>
+      </section>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-5 flex flex-wrap gap-2">
         {CATEGORIES.map((c) => (
           <button
             key={c}
@@ -54,18 +90,23 @@ export default function PlaceList() {
         ))}
       </div>
 
-      {loading && <p className="mt-6">Loading...</p>}
-      {error && <p className="mt-6 text-red-700">Error: {error}</p>}
+      <div className="mt-6 flex items-baseline justify-between">
+        <h2 className="font-serif text-2xl font-bold">Your places</h2>
+        <span className="text-sm text-[#5C5043]">{places.length} saved</span>
+      </div>
+
+      {loading && <p className="mt-4">Loading...</p>}
+      {error && <p className="mt-4 text-red-700">Error: {error}</p>}
       {!loading && !error && shown.length === 0 && (
-        <p className="mt-6">
-          No places yet.{" "}
+        <p className="mt-4">
+          {places.length === 0 ? "No places yet. " : "Nothing matches that search. "}
           <Link href="/places/new" className="font-semibold text-[#B84A22] underline">
-            Add your first one
+            Add a place
           </Link>
         </p>
       )}
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((p) => (
           <Link
             key={p.id}

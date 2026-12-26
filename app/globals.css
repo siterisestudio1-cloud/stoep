@@ -10,3 +10,14 @@ body {
   color: var(--foreground);
   font-family: "Segoe UI", system-ui, sans-serif;
 }
+
+[data-amplify-authenticator] {
+  --amplify-colors-brand-primary-10: #FBE3D3;
+  --amplify-colors-brand-primary-80: #B84A22;
+  --amplify-colors-brand-primary-90: #9C3E1B;
+  --amplify-colors-brand-primary-100: #7F3216;
+  --amplify-components-button-primary-background-color: #B84A22;
+  --amplify-components-button-primary-hover-background-color: #9C3E1B;
+  --amplify-components-tabs-item-active-color: #B84A22;
+  --amplify-components-tabs-item-active-border-color: #B84A22;
+}
