@@ -1,0 +1,128 @@
+{
+  "resource_version": 6,
+  "metadata": {
+    "version": 3,
+    "sources": [
+      {
+        "name": "stoep",
+        "kind": "postgres",
+        "tables": [
+          {
+            "table": {
+              "name": "places",
+              "schema": "public"
+            },
+            "insert_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "check": {
+                    "user_id": {
+                      "_eq": "X-Hasura-User-Id"
+                    }
+                  },
+                  "set": {
+                    "user_id": "X-Hasura-User-Id"
+                  },
+                  "columns": [
+                    "name",
+                    "category",
+                    "description",
+                    "area",
+                    "address",
+                    "hours",
+                    "website",
+                    "price_level",
+                    "rating",
+                    "image_url"
+                  ]
+                },
+                "comment": ""
+              }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "id",
+                    "name",
+                    "category",
+                    "description",
+                    "area",
+                    "address",
+                    "hours",
+                    "website",
+                    "price_level",
+                    "rating",
+                    "image_url",
+                    "user_id",
+                    "created_at"
+                  ],
+                  "filter": {
+                    "user_id": {
+                      "_eq": "X-Hasura-User-Id"
+                    }
+                  }
+                },
+                "comment": ""
+              }
+            ],
+            "update_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "name",
+                    "category",
+                    "description",
+                    "area",
+                    "address",
+                    "hours",
+                    "website",
+                    "price_level",
+                    "rating",
+                    "image_url"
+                  ],
+                  "filter": {
+                    "user_id": {
+                      "_eq": "X-Hasura-User-Id"
+                    }
+                  },
+                  "check": {
+                    "user_id": {
+                      "_eq": "X-Hasura-User-Id"
+                    }
+                  }
+                },
+                "comment": ""
+              }
+            ],
+            "delete_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "filter": {
+                    "user_id": {
+                      "_eq": "X-Hasura-User-Id"
+                    }
+                  }
+                },
+                "comment": ""
+              }
+            ]
+          }
+        ],
+        "configuration": {
+          "connection_info": {
+            "database_url": {
+              "from_env": "NEON_DATABASE_URL"
+            },
+            "isolation_level": "read-committed",
+            "use_prepared_statements": false
+          }
+        }
+      }
+    ]
+  }
+}
