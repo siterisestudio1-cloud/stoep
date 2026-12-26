@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { gql } from "@/lib/hasura";
+import PlaceImage from "@/components/PlaceImage";
 
 type Place = {
   id: number;
@@ -71,14 +72,7 @@ export default function PlaceList() {
             href={`/places/${p.id}`}
             className="overflow-hidden rounded-2xl border border-[#EADFCB] bg-white"
           >
-            {p.image_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={p.image_url} alt={p.name} className="h-40 w-full object-cover" />
-            ) : (
-              <div className="flex h-40 items-center justify-center bg-[#F3E1C4] text-4xl font-bold text-[#B84A22]">
-                {p.name.charAt(0)}
-              </div>
-            )}
+            <PlaceImage path={p.image_url} name={p.name} className="h-40 w-full text-4xl" />
             <div className="p-4">
               <div className="text-lg font-semibold">{p.name}</div>
               <div className="mt-1 text-sm text-[#5C5043]">

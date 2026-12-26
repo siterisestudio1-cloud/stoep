@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { gql } from "@/lib/hasura";
+import { uploadPhoto, deletePhoto } from "@/lib/photos";
+import PlaceImage from "@/components/PlaceImage";
 
 type Place = {
   id: number;
@@ -16,6 +18,7 @@ type Place = {
   website: string | null;
   price_level: string | null;
   rating: number | null;
+  image_url: string | null;
 };
 
 const CATEGORIES = ["Cafe", "Park", "Restaurant", "Market"];
@@ -33,7 +36,7 @@ export default function EditPlace() {
 
   useEffect(() => {
     gql<{ places_by_pk: Place | null }>(
-      "query ($id: Int!) { places_by_pk(id: $id) { id name category description area address hours website price_level rating } }",
+      "query ($id: Int!) { places_by_pk(id: $id) { id name category description area address hours website price_level rating image_url } }",
       { id: Number(id) }
     )
       .then((d) => setPlace(d.places_by_pk))
@@ -48,8 +51,20 @@ export default function EditPlace() {
     const f = new FormData(e.currentTarget);
     const text = (k: string) => String(f.get(k) || "").trim() || null;
     const rating = String(f.get("rating") || "").trim();
+    const file = f.get("photo");
 
     try {
+      let newPath: string | null = null;
+      if (file instanceof File && file.size > 0) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          throw new Error("Please choose a JPG, PNG or WebP image.");
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          throw new Error("Image must be under 5 MB.");
+        }
+        newPath = await uploadPhoto(file);
+      }
+
       await gql(
         "mutation ($id: Int!, $c: places_set_input!) { update_places_by_pk(pk_columns: {id: $id}, _set: $c) { id } }",
         {
@@ -64,9 +79,18 @@ export default function EditPlace() {
             website: text("website"),
             price_level: text("price_level"),
             rating: rating ? Number(rating) : null,
+            ...(newPath ? { image_url: newPath } : {}),
           },
         }
       );
+
+      if (newPath && place?.image_url) {
+        try {
+          await deletePhoto(place.image_url);
+        } catch {
+          // old file stays behind; harmless
+        }
+      }
       router.push(`/places/${id}`);
     } catch (err) {
       setError((err as Error).message);
@@ -138,6 +162,23 @@ export default function EditPlace() {
             <label htmlFor="rating" className="mb-1 block text-sm font-semibold">Rating (0 to 5)</label>
             <input id="rating" name="rating" type="number" min="0" max="5" step="0.1" defaultValue={place.rating ?? ""} className={input} />
           </div>
+        </div>
+
+        <div>
+          <label htmlFor="photo" className="mb-1 block text-sm font-semibold">Photo</label>
+          <PlaceImage
+            path={place.image_url}
+            name={place.name}
+            className="mb-2 h-32 w-48 rounded-xl text-3xl"
+          />
+          <input
+            id="photo"
+            name="photo"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className={input}
+          />
+          <p className="mt-1 text-xs text-[#5C5043]">Leave empty to keep the current photo.</p>
         </div>
 
         {error && <p className="text-red-700">Error: {error}</p>}

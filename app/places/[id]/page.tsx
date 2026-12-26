@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { gql } from "@/lib/hasura";
+import { deletePhoto } from "@/lib/photos";
+import PlaceImage from "@/components/PlaceImage";
 
 type Place = {
   id: number;
@@ -43,6 +45,13 @@ export default function PlaceDetail() {
         "mutation ($id: Int!) { delete_places_by_pk(id: $id) { id } }",
         { id: Number(id) }
       );
+      if (place?.image_url) {
+        try {
+          await deletePhoto(place.image_url);
+        } catch {
+          // the place is already deleted; a leftover file is harmless
+        }
+      }
       router.push("/");
     } catch (e) {
       setError((e as Error).message);
@@ -88,14 +97,11 @@ export default function PlaceDetail() {
     <div className="mx-auto max-w-2xl">
       <Link href="/" className="text-sm underline">&larr; Back</Link>
 
-      {place.image_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={place.image_url} alt={place.name} className="mt-4 h-64 w-full rounded-2xl object-cover" />
-      ) : (
-        <div className="mt-4 flex h-64 items-center justify-center rounded-2xl bg-[#F3E1C4] text-6xl font-bold text-[#B84A22]">
-          {place.name.charAt(0)}
-        </div>
-      )}
+      <PlaceImage
+        path={place.image_url}
+        name={place.name}
+        className="mt-4 h-64 w-full rounded-2xl text-6xl"
+      />
 
       <div className="mt-4 flex flex-wrap gap-2 text-sm">
         <span className="rounded-full bg-[#F3E6CF] px-3 py-1 text-[#6B3A1E]">{place.category}</span>

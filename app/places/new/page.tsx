@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { gql } from "@/lib/hasura";
+import { uploadPhoto } from "@/lib/photos";
 
 const CATEGORIES = ["Cafe", "Park", "Restaurant", "Market"];
 const PRICES = ["R", "RR", "RRR"];
@@ -22,8 +23,20 @@ export default function NewPlace() {
     const f = new FormData(e.currentTarget);
     const text = (k: string) => String(f.get(k) || "").trim() || null;
     const rating = String(f.get("rating") || "").trim();
+    const file = f.get("photo");
 
     try {
+      let image_url: string | null = null;
+      if (file instanceof File && file.size > 0) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          throw new Error("Please choose a JPG, PNG or WebP image.");
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          throw new Error("Image must be under 5 MB.");
+        }
+        image_url = await uploadPhoto(file);
+      }
+
       await gql(
         "mutation ($o: places_insert_input!) { insert_places_one(object: $o) { id } }",
         {
@@ -37,6 +50,7 @@ export default function NewPlace() {
             website: text("website"),
             price_level: text("price_level"),
             rating: rating ? Number(rating) : null,
+            image_url,
           },
         }
       );
@@ -101,6 +115,17 @@ export default function NewPlace() {
             <label htmlFor="rating" className="mb-1 block text-sm font-semibold">Rating (0 to 5)</label>
             <input id="rating" name="rating" type="number" min="0" max="5" step="0.1" className={input} />
           </div>
+        </div>
+
+        <div>
+          <label htmlFor="photo" className="mb-1 block text-sm font-semibold">Photo</label>
+          <input
+            id="photo"
+            name="photo"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className={input}
+          />
         </div>
 
         {error && <p className="text-red-700">Error: {error}</p>}
