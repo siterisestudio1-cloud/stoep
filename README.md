@@ -46,8 +46,8 @@ Hasura runs in JWT mode. The `HASURA_GRAPHQL_JWT_SECRET` environment variable is
 
 ```json
 {
-  "jwk_url": "https://cognito-idp.<region>.amazonaws.com/<USER_POOL_ID>/.well-known/jwks.json",
-  "issuer": "https://cognito-idp.<region>.amazonaws.com/<USER_POOL_ID>",
+  "jwk_url": "https://cognito-idp.eu-north-1.amazonaws.com/<USER_POOL_ID>/.well-known/jwks.json",
+  "issuer": "https://cognito-idp.eu-north-1.amazonaws.com/<USER_POOL_ID>",
   "audience": "<APP_CLIENT_ID>",
   "claims_map": {
     "x-hasura-allowed-roles": ["user"],
@@ -147,6 +147,6 @@ The `NEXT_PUBLIC_` values are identifiers, not secrets. They are visible in the 
 - Limitations: no pagination, categories are hard-coded, no automated tests, and the
   optional welcome-email Lambda is not implemented.
 
-## Credits
+## Images
 
-Place photos are the author's own or are credited here: (add credits if you use any).
+The app contains no bundled images. All photos are uploaded by users and stored in a private S3 bucket.
